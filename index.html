@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251e">
+<title>Badminton Tayo</title>
+<style>
+:root{--bg:#f3f6f2;--ink:#14251e;--muted:#68766f;--green:#174b38;--lime:#c9f36a;--line:#e1e8e1;--white:#fff;--red:#b33b36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--ink);color:white;padding:22px max(18px,calc((100vw - 980px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;font-size:21px;letter-spacing:-.7px}.brand span{color:var(--lime)}.tag{font-size:12px;color:#c5d2ca}
+main{max-width:980px;margin:24px auto;padding:0 16px 60px}.hero{background:var(--green);color:white;border-radius:22px;padding:25px;margin-bottom:18px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:190px;height:190px;border:24px solid #ffffff12;border-radius:50%;right:-45px;top:-65px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--lime);font-weight:800}.hero h1{font-size:clamp(27px,5vw,42px);line-height:1.05;margin:9px 0}.hero p{color:#d6e4dc;max-width:530px;margin:8px 0 0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:19px;margin:14px 0;box-shadow:0 4px 18px #152a1d08}.panel h2{font-size:18px;margin:0 0 14px;letter-spacing:-.3px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:750;color:var(--muted)}input,select{width:100%;padding:12px 13px;border:1px solid #d6dfd7;border-radius:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}button{border:0;border-radius:11px;padding:12px 16px;font:700 14px inherit;cursor:pointer;background:var(--green);color:#fff}button.secondary{background:#edf3ed;color:var(--green);border:1px solid var(--line)}button.lime{background:var(--lime);color:var(--ink)}button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}
+.session-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.session-head h2{font-size:22px;margin:3px 0}.pill{display:inline-flex;background:#eef5e9;color:#315a3d;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}.stat{background:#f5f8f4;border-radius:13px;padding:12px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+.player-list{display:flex;flex-wrap:wrap;gap:8px}.player{background:#f1f5f1;border-radius:10px;padding:8px 11px;font-size:13px;font-weight:650}.player small{color:var(--muted);font-weight:500}
+.match{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.match-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.team{background:#f4f7f3;border-radius:11px;padding:11px;text-align:center;font-weight:750}.team.win{background:#eaf6d8;outline:1px solid #c5e78d}.vs{font-size:11px;color:var(--muted);font-weight:800}.scoreline{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}.scoreline input{width:64px;text-align:center;font-weight:800;font-size:18px;padding:8px}.scoreline span{color:var(--muted)}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.notice{padding:12px 14px;border-radius:12px;background:#fff8df;color:#725a16;font-size:13px;margin:12px 0}.error{background:#fff0ef;color:#9e302a}.share{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f5f8f4;padding:10px;border-radius:12px}.share code{font-size:12px;overflow-wrap:anywhere;flex:1}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:600px){main{margin:16px auto}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{padding:21px}.panel{padding:15px}.teams{gap:5px}.team{font-size:12px;padding:9px 5px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">BADMINTON <span>TAYO.</span></div><div class="tag">PLAY • ROTATE • REPEAT</div></div></header>
+<main>
+<section class="hero"><div class="eyebrow">Your court. Your crew.</div><h1>Game tayo?</h1><p>Organize open-play sessions, rotate partners, record scores, and keep everyone on the same scoreboard.</p></section>
+
+<div id="setupNotice" class="notice hidden">The app still needs its Supabase connection settings. Follow the SETUP instructions in the included README, then redeploy.</div>
+<div id="error" class="notice error hidden"></div>
+
+<section id="home">
+ <div class="panel">
+  <h2>Create a session</h2>
+  <div class="grid">
+   <div class="field full"><label>SESSION NAME</label><input id="newTitle" placeholder="e.g. Sunday Badminton Open Play"></div>
+   <div class="field"><label>VENUE</label><input id="newVenue" placeholder="Court / sports center"></div>
+   <div class="field"><label>DATE</label><input id="newDate" type="date"></div>
+   <div class="field"><label>START TIME</label><input id="newTime" type="time" value="18:00"></div>
+   <div class="field"><label>FORMAT</label><select id="newFormat"><option value="doubles">Doubles</option><option value="singles">Singles</option></select></div>
+   <div class="field"><label>NUMBER OF COURTS</label><input id="newCourts" type="number" min="1" max="20" value="2"></div>
+  </div>
+  <div class="actions"><button id="createBtn" class="lime">Create session</button></div>
+ </div>
+ <div class="panel">
+  <h2>Join a session</h2>
+  <div class="grid"><div class="field"><label>SESSION CODE</label><input id="joinCode" placeholder="Enter code" autocapitalize="characters"></div><div class="field"><label>YOUR NAME</label><input id="joinName" placeholder="Player name"></div></div>
+  <div class="actions"><button id="joinBtn">Join session</button></div>
+ </div>
+ <div class="panel"><h2>How it works</h2><p class="muted small">Create a session and share its link or code. Players join with their names. The organizer generates rounds, records scores, and everyone can follow the live session standings.</p></div>
+</section>
+
+<section id="session" class="hidden">
+ <div class="panel">
+  <div class="session-head"><div><span class="pill" id="sessionCodePill">SESSION</span><h2 id="sessionTitle">Session</h2><div id="sessionMeta" class="muted small"></div></div><button class="secondary" id="homeBtn">← Home</button></div>
+  <div class="stats"><div class="stat"><b id="playerCount">0</b><span>PLAYERS</span></div><div class="stat"><b id="matchCount">0</b><span>MATCHES</span></div><div class="stat"><b id="doneCount">0</b><span>COMPLETED</span></div><div class="stat"><b id="courtCount">0</b><span>COURTS</span></div></div>
+  <div class="share" style="margin-top:14px"><code id="shareUrl"></code><button class="secondary" id="copyBtn">Copy link</button></div>
+ </div>
+ <div class="panel">
+  <h2>Join this session</h2><div class="grid"><div class="field"><label>PLAYER NAME</label><input id="sessionJoinName" placeholder="Your name"></div><div class="field"><label>&nbsp;</label><button id="sessionJoinBtn">Join session</button></div></div>
+  <div style="margin-top:14px"><label>REGISTERED PLAYERS</label><div id="players" class="player-list" style="margin-top:8px"></div></div>
+ </div>
+ <div class="panel">
+  <div class="session-head"><h2>Matches & rounds</h2><span class="muted small" id="formatLabel"></span></div>
+  <div class="actions"><button id="generateBtn" class="lime">Generate next round</button><button id="refreshBtn" class="secondary">Refresh</button></div>
+  <div id="matches"></div>
+ </div>
+ <div class="panel"><h2>Leaderboard</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Played</th><th>W</th><th>L</th><th>Points</th></tr></thead><tbody id="leaderboard"></tbody></table></div></div>
+</section>
+</main>
+<footer>BADMINTON TAYO · Built for friendly competition</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// Add your Supabase project URL and anon/public key here before deployment.
+const SUPABASE_URL = "https://flsaqkkdhzmokkcjpjeg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Po9G_vDZuPQP5yPvV5MnUQ_PZMBUJel";
+const configured = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY';
+const $ = id => document.getElementById(id);
+let db, current = null, channel = null, data = {players:[],matches:[]};
+
+if (!configured) $('setupNotice').classList.remove('hidden');
+else { db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY); init(); }
+
+function err(message){$('error').textContent=message; $('error').classList.remove('hidden');}
+function clearErr(){$('error').classList.add('hidden');}
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showSession(){ $('home').classList.add('hidden');$('session').classList.remove('hidden'); }
+function showHome(){ $('session').classList.add('hidden');$('home').classList.remove('hidden');if(channel){db.removeChannel(channel);channel=null;}current=null; }
+async function init(){
+ $('newDate').value=new Date().toISOString().slice(0,10);
+ $('createBtn').onclick=createSession; $('joinBtn').onclick=()=>joinByCode($('joinCode').value,$('joinName').value);
+ $('sessionJoinBtn').onclick=()=>addPlayer($('sessionJoinName').value);
+ $('homeBtn').onclick=showHome; $('copyBtn').onclick=()=>navigator.clipboard.writeText(location.href);
+ $('refreshBtn').onclick=loadSession; $('generateBtn').onclick=generateRound;
+ const params=new URLSearchParams(location.search); if(params.get('code')){ $('joinCode').value=params.get('code'); await openSession(params.get('code')); }
+}
+async function createSession(){
+ clearErr();const title=$('newTitle').value.trim();if(!title)return err('Please enter a session name.');
+ const payload={title,venue:$('newVenue').value.trim(),play_date:$('newDate').value||null,start_time:$('newTime').value,format:$('newFormat').value,courts:Math.max(1,Math.min(20,Number($('newCourts').value)||1)),code:code()};
+ const {data:d,error:e}=await db.from('sessions').insert(payload).select().single();if(e)return err(e.message);
+ await openSession(d.code);
+}
+async function joinByCode(c,n){if(!c.trim())return err('Enter a session code.');if(!n.trim())return err('Enter your name.');const ok=await openSession(c);if(ok)await addPlayer(n);}
+async function openSession(c){
+ clearErr();const {data:d,error:e}=await db.from('sessions').select('*').eq('code',c.trim().toUpperCase()).maybeSingle();
+ if(e)return err(e.message);if(!d)return err('Session not found. Check the code or ask the organizer for a new link.');
+ current=d;history.replaceState({},'',`${location.pathname}?code=${encodeURIComponent(d.code)}`);showSession();await loadSession();
+ if(channel)db.removeChannel(channel);
+ channel=db.channel('session-'+d.id).on('postgres_changes',{event:'*',schema:'public',table:'players',filter:'session_id=eq.'+d.id},loadSession)
+ .on('postgres_changes',{event:'*',schema:'public',table:'matches',filter:'session_id=eq.'+d.id},loadSession).subscribe();
+ return true;
+}
+async function loadSession(){
+ if(!current)return;const [{data:p,error:pe},{data:m,error:me}]=await Promise.all([
+ db.from('players').select('*').eq('session_id',current.id).order('created_at'),
+ db.from('matches').select('*').eq('session_id',current.id).order('round_no').order('court_no')]);
+ if(pe||me)return err((pe||me).message);data={players:p||[],matches:m||[]};render();
+}
+async function addPlayer(name){
+ clearErr();name=name.trim();if(!name)return err('Enter your name first.');
+ if(data.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return err('That name is already registered in this session.');
+ const {error:e}=await db.from('players').insert({session_id:current.id,name});if(e)return err(e.message);
+ $('sessionJoinName').value='';$('joinName').value='';await loadSession();
+}
+function render(){
+ $('sessionCodePill').textContent='CODE '+current.code;$('sessionTitle').textContent=current.title;
+ $('sessionMeta').textContent=[current.venue,current.play_date,current.start_time].filter(Boolean).join(' · ');
+ $('shareUrl').textContent=location.href;$('formatLabel').textContent=current.format.toUpperCase();
+ $('playerCount').textContent=data.players.length;$('matchCount').textContent=data.matches.length;
+ $('doneCount').textContent=data.matches.filter(m=>m.status==='completed').length;$('courtCount').textContent=current.courts;
+ $('players').innerHTML=data.players.map((p,i)=>`<span class="player">${i+1}. ${esc(p.name)}</span>`).join('')||'<span class="muted small">No players yet.</span>';
+ $('matches').innerHTML=data.matches.map(m=>matchHtml(m)).join('')||'<p class="muted small">No matches yet. Generate the first round when players are ready.</p>';
+ $('matches').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>saveScore(b.dataset.save));
+ leaderboard();
+}
+function matchHtml(m){
+ const a=m.team_a||[],b=m.team_b||[],done=m.status==='completed';
+ return `<div class="match"><div class="match-top"><b>Round ${m.round_no} · Court ${m.court_no}</b><span class="pill">${done?'COMPLETED':'UPCOMING'}</span></div>
+ <div class="teams"><div class="team ${done&&m.score_a>m.score_b?'win':''}">${a.map(esc).join(' & ')}</div><div class="vs">VS</div><div class="team ${done&&m.score_b>m.score_a?'win':''}">${b.map(esc).join(' & ')}</div></div>
+ <div class="scoreline"><input type="number" min="0" max="99" id="a-${m.id}" value="${m.score_a??0}" aria-label="Team A score"><span>–</span><input type="number" min="0" max="99" id="b-${m.id}" value="${m.score_b??0}" aria-label="Team B score"><button data-save="${m.id}" class="secondary">${done?'Update':'Save score'}</button></div></div>`;
+}
+async function saveScore(id){
+ const a=Number($('a-'+id).value),b=Number($('b-'+id).value);if(a===b)return err('A match cannot end in a tie. Enter different scores.');
+ const {error:e}=await db.from('matches').update({score_a:a,score_b:b,status:'completed'}).eq('id',id);if(e)return err(e.message);await loadSession();
+}
+function leaderboard(){
+ const stats=new Map(data.players.map(p=>[p.name,{name:p.name,played:0,w:0,l:0,points:0}]));
+ data.matches.filter(m=>m.status==='completed').forEach(m=>{
+  const a=m.team_a||[],b=m.team_b||[],aw=m.score_a>m.score_b;
+  [...a,...b].forEach(n=>{const s=stats.get(n);if(s){s.played++;s.points+=n&&a.includes(n)?m.score_a:m.score_b;}});
+  a.forEach(n=>{const s=stats.get(n);if(s){if(aw)s.w++;else s.l++;}});
+  b.forEach(n=>{const s=stats.get(n);if(s){if(!aw)s.w++;else s.l++;}});
+ });
+ const rows=[...stats.values()].sort((a,b)=>b.w-a.w||b.points-a.points||a.name.localeCompare(b.name));
+ $('leaderboard').innerHTML=rows.map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(s.name)}</b></td><td>${s.played}</td><td>${s.w}</td><td>${s.l}</td><td>${s.points}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No players yet.</td></tr>';
+}
+function shuffle(arr){arr=[...arr];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+async function generateRound(){
+ clearErr();const n=current.format==='doubles'?4:2;if(data.players.length<n)return err(`You need at least ${n} players for ${current.format}.`);
+ const used=new Set(data.matches.flatMap(m=>[...(m.team_a||[]),...(m.team_b||[])]));
+ let pool=shuffle(data.players.map(p=>p.name));
+ // Prioritize players with fewer appearances so everyone gets court time.
+ const counts=new Map(data.players.map(p=>[p.name,0]));data.matches.forEach(m=>[...(m.team_a||[]),...(m.team_b||[])].forEach(x=>counts.set(x,(counts.get(x)||0)+1)));
+ pool.sort((a,b)=>(counts.get(a)||0)-(counts.get(b)||0));
+ const round=Math.max(0,...data.matches.map(m=>m.round_no))+1, max=Math.min(Number(current.courts)||1,Math.floor(pool.length/n));
+ if(!max)return err('Not enough available players to create a match.');
+ const inserts=[];
+ for(let i=0;i<max;i++){
+  const group=pool.slice(i*n,(i+1)*n);if(group.length<n)continue;
+  const split=current.format==='doubles'?[[group[0],group[1]],[group[2],group[3]]]:[[group[0]],[group[1]]];
+  inserts.push({session_id:current.id,round_no:round,court_no:i+1,team_a:split[0],team_b:split[1],score_a:0,score_b:0,status:'upcoming'});
+ }
+ const {error:e}=await db.from('matches').insert(inserts);if(e)return err(e.message);await loadSession();
+}
+</script>
+</body></html>
