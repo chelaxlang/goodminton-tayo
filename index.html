@@ -158,9 +158,9 @@ async function generateRound(){
  const courtLimit=Math.max(1,Math.min(20,Number(current.courts)||1));
  const inserts=[],usedThisRound=new Set();
  for(let court=1;court<=courtLimit;court++){
+  // Never schedule a player in two unfinished matches at the same time.
+  // Reuse the full roster in later rounds once their current matches are completed.
   let available=names.filter(n=>!busy.has(n)&&!usedThisRound.has(n));
-  // If fewer than one full match are free, reuse the roster. This keeps small groups playing.
-  if(available.length<size)available=names.filter(n=>!usedThisRound.has(n));
   if(available.length<size)break;
   available.sort((a,b)=>(appearances.get(a)||0)-(appearances.get(b)||0)||Math.random()-.5);
   // Pick the least-played players first. If there are enough players for more courts,
