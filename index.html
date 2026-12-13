@@ -112,8 +112,7 @@ function matchHtml(m){
  const a=m.team_a||[],b=m.team_b||[],done=m.status==='completed',disabled=ended()?'disabled':'';
  return '<div class="match"><div class="match-top"><b>Round '+m.round_no+' · Court '+m.court_no+'</b><span class="pill">'+(done?'COMPLETED':'UPCOMING')+'</span></div><div class="teams"><div class="team '+(done&&m.score_a>m.score_b?'win':'')+'">'+a.map(esc).join(' & ')+'</div><div class="vs">VS</div><div class="team '+(done&&m.score_b>m.score_a?'win':'')+'">'+b.map(esc).join(' & ')+'</div></div><div class="scoreline"><input '+disabled+' type="number" min="0" max="99" id="a-'+m.id+'" value="'+(m.score_a??0)+'"><span>–</span><input '+disabled+' type="number" min="0" max="99" id="b-'+m.id+'" value="'+(m.score_b??0)+'"><button '+disabled+' data-save="'+m.id+'" class="secondary">'+(done?'Update':'Save score')+'</button></div></div>';
 }
-function bindScores(){$('[data-save]');}
-function $(sel){document.querySelectorAll(sel).forEach(b=>b.onclick=()=>saveScore(b.dataset.save,b.closest('.match')));}
+function bindScores(){document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>saveScore(b.dataset.save,b.closest('.match')));}
 async function saveScore(id,card){
  const a=Number(card.querySelector('#a-'+id).value),b=Number(card.querySelector('#b-'+id).value);if(a===b)return err('A match cannot end in a tie. Enter different scores.');if(a<0||b<0||a>99||b>99)return err('Scores must be between 0 and 99.');
  const {error:e}=await db.from('matches').update({score_a:a,score_b:b,status:'completed'}).eq('id',id);if(e)return err(e.message);await loadSession();
